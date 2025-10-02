@@ -1,0 +1,53 @@
+﻿@page
+@model UsersModel
+@{
+    ViewData["Title"] = "Управління користувачами";
+    var roles = new List<string> { "admin", "user" };
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Ім'я та Прізвище</th>
+            <th>Email</th>
+            <th>Поточна роль</th>
+            <th>Дія</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.FullName</td>
+                <td>@user.Email</td>
+                <td>
+                    <span class="badge @(user.CurrentRole == "admin" ? "bg-danger" : "bg-primary")">
+                        @user.CurrentRole
+                    </span>
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="ChangeRole">
+                        <input type="hidden" asp-for="UserId" value="@user.Id" />
+                        <div class="input-group">
+                            <select asp-for="NewRole" class="form-select form-select-sm" style="width: auto;">
+                                @foreach (var role in roles)
+                                {
+                                    <option value="@role" selected="@(role == user.CurrentRole)">@role</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-warning">Змінити роль</button>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
